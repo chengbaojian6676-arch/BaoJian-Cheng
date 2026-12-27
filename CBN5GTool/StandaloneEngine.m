@@ -2422,13 +2422,13 @@ static BOOL SA_CopyDirTree(NSString *src, NSString *dst, NSMutableArray<NSString
     }
     if ([type isEqualToString:@"singtel"]) {
         return @[
-            @{@"src": @"singtel_bundle_carrier.plist", @"dst": [dir stringByAppendingPathComponent:@"carrier.plist"], @"sha": @"cd78f6b7c0d5c3f6b72a100371b9402627815a533a341e7ca4b139d5e0178980"},
-            @{@"src": @"singtel_bundle_info.plist", @"dst": [dir stringByAppendingPathComponent:@"Info.plist"], @"sha": @"6f9b26d55caae4a171b18b9971d87dae971540369f97e96d303112e6ebafd44d"},
-            @{@"src": @"singtel_bundle_root_override.plist", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"4e2ed719d335356e3d5e0dd83f5ab79ecc9c082a3daeb21157d595a4d3d9c881"},
+            @{@"src": @"singtel_bundle_carrier.plist", @"dst": [dir stringByAppendingPathComponent:@"carrier.plist"], @"sha": @"8139b7c998a555e0f51ae4e5ef827fde64d19706d37543404de8f706fa5c4ffb"},
+            @{@"src": @"singtel_bundle_info.plist", @"dst": [dir stringByAppendingPathComponent:@"Info.plist"], @"sha": @"5ef53148a50bd41c1ba6bb3f29613b4e8680157b7204fd76965e0c97639055f5"},
+            @{@"src": @"singtel_bundle_root_override.plist", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"88ae39ce0139a6a520fa0434dd14f0eae2c8d448268c1ec85092cb3e5360d71a"},
             @{@"src": @"singtel_pri.der.pri", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.der.pri"], @"sha": @"7e0c1d8276aeda3b5383c98ef6f12fc39bd287592db5e970966fbf37bc2d70c5"},
-            @{@"src": @"singtel_sig_common.plist", @"dst": [sig stringByAppendingPathComponent:@"common.plist"], @"sha": @"7e1b99fa32682efeaa6a52ade4f5157f9610faddf66de11141e100618b344258"},
-            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9"},
-            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V64AP.plist"], @"sha": @"ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9"}
+            @{@"src": @"singtel_sig_common.plist", @"dst": [sig stringByAppendingPathComponent:@"common.plist"], @"sha": @"dcd170acd04f5b210572e444a41cb72ed3d8ac43a33c3ef8e242ae0ece180642"},
+            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"2a0f2286c364be2a3303516efb7ec55aedd36b82f6a98b25a858b03ba0cb0325"},
+            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V64AP.plist"], @"sha": @"2a0f2286c364be2a3303516efb7ec55aedd36b82f6a98b25a858b03ba0cb0325"}
         ];
     }
     return @[];

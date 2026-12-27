@@ -173,12 +173,12 @@ assert singtel.get("DataIndicatorOverrideForNRMmwave") == "NRPlus"
 singtel_info = plistlib.load(open(os.path.join(app, "singtel_bundle_info.plist"), "rb"))
 assert singtel_info.get("CFBundleVersion") == "74.0", "Unexpected Singtel carrier bundle version"
 for name, sha in {
-    "singtel_bundle_carrier.plist": "cd78f6b7c0d5c3f6b72a100371b9402627815a533a341e7ca4b139d5e0178980",
-    "singtel_bundle_info.plist": "6f9b26d55caae4a171b18b9971d87dae971540369f97e96d303112e6ebafd44d",
-    "singtel_bundle_root_override.plist": "4e2ed719d335356e3d5e0dd83f5ab79ecc9c082a3daeb21157d595a4d3d9c881",
+    "singtel_bundle_carrier.plist": "8139b7c998a555e0f51ae4e5ef827fde64d19706d37543404de8f706fa5c4ffb",
+    "singtel_bundle_info.plist": "5ef53148a50bd41c1ba6bb3f29613b4e8680157b7204fd76965e0c97639055f5",
+    "singtel_bundle_root_override.plist": "88ae39ce0139a6a520fa0434dd14f0eae2c8d448268c1ec85092cb3e5360d71a",
     "singtel_pri.der.pri": "7e0c1d8276aeda3b5383c98ef6f12fc39bd287592db5e970966fbf37bc2d70c5",
-    "singtel_sig_common.plist": "7e1b99fa32682efeaa6a52ade4f5157f9610faddf66de11141e100618b344258",
-    "singtel_sig_override.plist": "ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9",
+    "singtel_sig_common.plist": "dcd170acd04f5b210572e444a41cb72ed3d8ac43a33c3ef8e242ae0ece180642",
+    "singtel_sig_override.plist": "2a0f2286c364be2a3303516efb7ec55aedd36b82f6a98b25a858b03ba0cb0325",
 }.items():
     actual = hashlib.sha256(open(os.path.join(app, name), "rb").read()).hexdigest()
     assert actual == sha, "Singtel resource SHA256 mismatch: " + name
