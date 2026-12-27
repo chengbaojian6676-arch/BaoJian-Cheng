@@ -1,0 +1,19 @@
+# Build artifacts
+build/
+.build/
+out/
+*.o
+*.app/
+
+# Never commit signing secrets or provisioning profiles
+*.pem
+*.p12
+*.key
+*.mobileprovision
+embedded.mobileprovision
+_CodeSignature/
+
+# Only personal SIGNED ipas are blocked (explicit _signed.ipa, never _unsigned.ipa)
+Operator5GA_*_signed.ipa
+operator5ga_*_signed.ipa
+.DS_Store
