@@ -1165,7 +1165,7 @@ static UIButton *MKBtn(NSString *title, UIColor *bg, UIColor *fg, CGFloat radius
         "## 6. 运营商方案与安全说明\n"
         "• 广电：沿用已验证的官方 6.2.162 PRI + 广电官方配置流程。\n"
         "• 移动 / 联通 / 电信：统一使用各运营商官方 74.0.2 完整参数（保留官方 IMS 信令参数），写入官方配套 PRI，73.0 与 74.0.2 保持一致，且保持原生运营商包软链指向。\n"
-        "• 新加坡 Singtel（52501）：使用 SingTel_sg 的官方 73.0 carrier / V53 PRI 6.0.161 / 配套签名，单独写入 73.0 Overlay 与 Singtel5GA 目录。\n"
+        "• 新加坡 Singtel（52501）：使用 SingTel_sg 的官方 74.0 carrier / iPhone 17 系列 V53 PRI 6.2.161 / 配套签名，单独写入 74.0 Overlay 与 Singtel5GA 目录。\n"
         "• 所有写入前都会自动备份原文件；任何一步写入失败会自动回滚到写入前状态。\n"
         "• 「恢复配置」只还原当前这一张卡的软链与配置文件，不会把另一张卡的配置内容回滚掉（公共目录写入权限会恢复原生状态）。\n\n"
         "## 7. 卡贴菜单改不动配置？\n"

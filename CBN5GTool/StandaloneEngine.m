@@ -2422,13 +2422,13 @@ static BOOL SA_CopyDirTree(NSString *src, NSString *dst, NSMutableArray<NSString
     }
     if ([type isEqualToString:@"singtel"]) {
         return @[
-            @{@"src": @"singtel_bundle_carrier.plist", @"dst": [dir stringByAppendingPathComponent:@"carrier.plist"], @"sha": @"f6eb970f0440da0f2aa6657085ba1515984f8643788c08a315a3a122814c71b2"},
-            @{@"src": @"singtel_bundle_info.plist", @"dst": [dir stringByAppendingPathComponent:@"Info.plist"], @"sha": @"cb650847a293d1cd0e9c6b281b6af669b96868849b2cfad4185412a301ec892e"},
-            @{@"src": @"singtel_bundle_root_override.plist", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"2d6bb315baf67f3ede00b57a97c1deee5fd2f770cf89a33732934377a5d277da"},
-            @{@"src": @"singtel_pri.der.pri", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.der.pri"], @"sha": @"f77c4e300b6b871f0aa24585c15c3b6871bf56723fd96b3f6264b0bb511b56f2"},
-            @{@"src": @"singtel_sig_common.plist", @"dst": [sig stringByAppendingPathComponent:@"common.plist"], @"sha": @"44d94792d9b74bc34d2f49cb65e03b19e7af08d7d6d6ffc273a9af9aff054abe"},
-            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"5811ff16244bf4c6297e0453dbef25c006e1e3468890ef7eb95a2ac83a6a0036"},
-            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V64AP.plist"], @"sha": @"5811ff16244bf4c6297e0453dbef25c006e1e3468890ef7eb95a2ac83a6a0036"}
+            @{@"src": @"singtel_bundle_carrier.plist", @"dst": [dir stringByAppendingPathComponent:@"carrier.plist"], @"sha": @"cd78f6b7c0d5c3f6b72a100371b9402627815a533a341e7ca4b139d5e0178980"},
+            @{@"src": @"singtel_bundle_info.plist", @"dst": [dir stringByAppendingPathComponent:@"Info.plist"], @"sha": @"6f9b26d55caae4a171b18b9971d87dae971540369f97e96d303112e6ebafd44d"},
+            @{@"src": @"singtel_bundle_root_override.plist", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"4e2ed719d335356e3d5e0dd83f5ab79ecc9c082a3daeb21157d595a4d3d9c881"},
+            @{@"src": @"singtel_pri.der.pri", @"dst": [dir stringByAppendingPathComponent:@"overrides_V53_V54_V57.der.pri"], @"sha": @"7e0c1d8276aeda3b5383c98ef6f12fc39bd287592db5e970966fbf37bc2d70c5"},
+            @{@"src": @"singtel_sig_common.plist", @"dst": [sig stringByAppendingPathComponent:@"common.plist"], @"sha": @"7e1b99fa32682efeaa6a52ade4f5157f9610faddf66de11141e100618b344258"},
+            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V53_V54_V57.plist"], @"sha": @"ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9"},
+            @{@"src": @"singtel_sig_override.plist", @"dst": [sig stringByAppendingPathComponent:@"overrides_V64AP.plist"], @"sha": @"ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9"}
         ];
     }
     return @[];
@@ -2465,11 +2465,9 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
 }
 
 // 非广电（移动/联通/电信/Singtel）专属 5G/5GA 安装（v1.3.3 官方底稿流程，按运营商资源分别适配）：
-// 根因回顾：1.2.1 用缺了 IMSConfig.Signaling 的合并底稿覆盖了 73.0，并把官方 Show5GStandaloneSwitch/ShowVoNRSwitch
-// 从 False 强改成 True，同时只改 73.0 漏改 74.0.2、把 Carrier1Bundle 软链改到自建目录，引发 personality mismatch 与掉回 4G。
-// 本版修复：
-// 1) 以内置「手机未动过的官方 74.0.2 原文件 63 键纯净底稿」统一恢复本运营商 Overlay，两份文件最终内容 100% 一致；
-// 2) 只在官方 63 键上原地写入 DerPriFileVersion 与 DerPriFileName 两键（NRCA 官方底稿已自带，保持官方值不动），共 65 键；
+// 中国运营商以官方 74.0.2 底稿恢复 Overlay；Singtel 使用 74.0 carrier 与 V53 override 的合并底稿。
+// 1) 各运营商保持自己的官方 IMS/APN 参数与原始 5G 开关；
+// 2) 仅将 DerPriFileVersion 与 DerPriFileName 指向各自的官方 PRI 素材；
 // 3) CarrierBundle/OperatorBundle 软链若被误改到自建目录，一律恢复回系统原生官方 bundle；已有 plist 软链坚决不动。
 - (BOOL)installOtherCarrierForSlot:(NSString *)s carrierType:(NSString *)cType error:(NSError **)error {
     NSLock *opLockRef = _opLock;
@@ -2491,7 +2489,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
             return NO;
         }
 
-        // 中国运营商使用 74.0.2 纯净底稿；Singtel 使用自身官方 73.0 carrier + V53 overrides 合并底稿。
+        // 中国运营商使用 74.0.2 纯净底稿；Singtel 使用自身官方 74.0 carrier + V53 overrides 合并底稿。
         BOOL isSingtel = [cType isEqualToString:@"singtel"];
         NSString *cleanBaseName = isSingtel ? @"singtel_official_clean.plist" : [NSString stringWithFormat:@"%@_official_742_clean.plist", cType];
         NSString *cleanBasePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:cleanBaseName];
@@ -2541,7 +2539,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
         for (NSString *rp in @[cpCurAbs ?: @"", opCurAbs ?: @""]) {
             if (!rp.length || [otherRefs containsObject:rp]) continue;
             if ([rp hasPrefix:[kOverlayDir stringByAppendingString:@"/"]] && [rp hasSuffix:@".plist"]) {
-                if (isSingtel && ![rp.lastPathComponent hasSuffix:@"+73.0.plist"]) continue;
+                if (isSingtel && ![rp.lastPathComponent hasSuffix:@"+74.0.plist"]) continue;
                 if (SA_Lstat(rp, &stTmp) && S_ISREG(stTmp.st_mode)) [targetSet addObject:rp];
             }
         }
@@ -2554,12 +2552,12 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
                 if ([f hasPrefix:[NSString stringWithFormat:@"device+carrier+%@+", mc]]) { matchMCC = YES; break; }
             }
             if (!matchMCC) continue;
-            if (isSingtel && ![f hasSuffix:@"+73.0.plist"]) continue;
+            if (isSingtel && ![f hasSuffix:@"+74.0.plist"]) continue;
             NSString *fp = [kOverlayDir stringByAppendingPathComponent:f];
             if ([otherRefs containsObject:fp]) continue;
             if (SA_Lstat(fp, &stTmp) && S_ISREG(stTmp.st_mode)) [targetSet addObject:fp];
         }
-        // 额外确保当前 SIM 对应 MCCMNC 与主 MCCMNC 的 73.0 / 74.0.2 都在写入清单内（即使系统尚未生成 74.0.2 也一并写好统一内容），
+        // 额外确保当前 SIM 对应 MCCMNC 与主 MCCMNC 的运营商版本 Overlay 都在写入清单内，
         // 且在下方 ovBakSet 之前加入，保证新建文件被写前快照记录为 existed=NO、回滚时精确清理。
         NSString *hwCode = [self detectHardwareCode] ?: @"V64";
         NSMutableSet *mccToEnsure = [NSMutableSet set];
@@ -2567,15 +2565,19 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
         NSString *simMc = info[@"simMCCMNC"] ?: @"";
         if ([mccList containsObject:simMc]) [mccToEnsure addObject:simMc];
         for (NSString *m in mccToEnsure) {
-            for (NSString *ver in (isSingtel ? @[@"73.0"] : @[@"73.0", @"74.0.2"])) {
+            for (NSString *ver in (isSingtel ? @[@"74.0"] : @[@"73.0", @"74.0.2"])) {
                 NSString *fp = [kOverlayDir stringByAppendingPathComponent:[NSString stringWithFormat:@"device+carrier+%@+%@+%@.plist", m, hwCode, ver]];
                 if ([otherRefs containsObject:fp]) continue;
                 struct stat stF2;
                 if (!SA_Lstat(fp, &stF2) || S_ISREG(stF2.st_mode)) [targetSet addObject:fp];
             }
         }
-        [self log:@"已收集本运营商 Overlay 目标 %lu 个（73.0/74.0.2 同步统一）：%@",
-            (unsigned long)targetSet.count, [targetSet.allObjects componentsJoinedByString:@", "]];
+        if (isSingtel) {
+            [self log:@"已收集本运营商 74.0 Overlay 目标 %lu 个：%@", (unsigned long)targetSet.count, [targetSet.allObjects componentsJoinedByString:@", "]];
+        } else {
+            [self log:@"已收集本运营商 Overlay 目标 %lu 个（73.0/74.0.2 同步统一）：%@",
+                (unsigned long)targetSet.count, [targetSet.allObjects componentsJoinedByString:@", "]];
+        }
 
         [self reportProgress:1 total:5 title:@"② 保存写入前完整快照（可随时回滚）"];
         NSString *root = [self backupsRootDir];
@@ -2591,7 +2593,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
             if (p.length && SA_Lstat(p, &stTmp) && S_ISREG(stTmp.st_mode)) [ovBakSet addObject:p];
         }
         for (NSString *p in [self existingOverlayPathsForMCCMNCList:mccList]) {
-            if (isSingtel && ![p.lastPathComponent hasSuffix:@"+73.0.plist"]) continue;
+            if (isSingtel && ![p.lastPathComponent hasSuffix:@"+74.0.plist"]) continue;
             if (SA_Lstat(p, &stTmp) && S_ISREG(stTmp.st_mode)) [ovBakSet addObject:p];
         }
         NSArray *extraBak = [spec valueForKey:@"dst"];
@@ -2672,7 +2674,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
             }
         }
 
-        // 第 4 步：用官方 63 键纯净底稿 + DerPri 两键统一所有本卡 Overlay（确保 73.0 与 74.0.2 完全一致）
+        // 第 4 步：使用对应运营商的官方干净底稿，并把两项 PRI 标识设为该运营商官方值
         NSMutableArray *ovWriteList = [NSMutableArray arrayWithArray:[targetSet.allObjects sortedArrayUsingSelector:@selector(compare:)]] ?: [NSMutableArray array];
         if (cpCurAbs.length && [ovWriteList containsObject:cpCurAbs]) {
             [ovWriteList removeObject:cpCurAbs];
@@ -2681,7 +2683,8 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
         NSString *hw = [self detectHardwareCode] ?: @"V64";
         NSString *mcc = [info[@"mccmnc"] length] ? info[@"mccmnc"] : ([mccList.firstObject length] ? mccList.firstObject : @"46000");
         if (ok && ovWriteList.count == 0) {
-            NSString *candName = [NSString stringWithFormat:@"device+carrier+%@+%@+73.0.plist", mcc, hw];
+            NSString *candVersion = isSingtel ? @"74.0" : @"73.0";
+            NSString *candName = [NSString stringWithFormat:@"device+carrier+%@+%@+%@.plist", mcc, hw, candVersion];
             NSString *candPath = [kOverlayDir stringByAppendingPathComponent:candName];
             [ovWriteList addObject:candPath];
             [createdFiles addObject:candPath];
@@ -2694,7 +2697,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
             [finalDict removeObjectForKey:@"DerPriFileVersion"];
             [finalDict removeObjectForKey:@"DerPriFileName"];
 
-            // DerPriFileVersion 严格取官方 bundle overrides 原值（三家均为 6.2.162），DerPriFileName 指向已写入官方 PRI 原字节的载体目录
+            // DerPriFileVersion 严格取官方 bundle overrides 原值，DerPriFileName 指向已写入官方 PRI 原字节的载体目录
             NSString *officialPriVer = kTargetPRIVersion;
             for (NSDictionary *sp in spec) {
                 if ([sp[@"src"] hasSuffix:@"_bundle_root_override.plist"]) {
@@ -2821,7 +2824,7 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
             if (ok && (plmnManualLink || isSingtel)) {
                 NSString *plmn = info[@"mccmnc"] ?: @"";
                 NSString *targetOv = nil;
-                NSString *preferredVersion = isSingtel ? @"73.0" : @"74.0.2";
+                NSString *preferredVersion = isSingtel ? @"74.0" : @"74.0.2";
                 NSString *preferredOverlay = [kOverlayDir stringByAppendingPathComponent:[NSString stringWithFormat:@"device+carrier+%@+%@+%@.plist", plmn, hw, preferredVersion]];
                 if ([ovWriteList containsObject:preferredOverlay]) {
                     targetOv = preferredOverlay;
@@ -2888,7 +2891,11 @@ static BOOL SA_SafeSymlink(NSString *linkPath, NSString *targetPath, NSString **
         }
 
         [self reportProgress:5 total:5 title:@"✅ 写入完成，请手动关机再开机"];
-        [self log:@"🎉 %@（卡 %@）5G/5GA 配置写入完成！73.0 与 74.0.2 已统一为该运营商官方纯净参数，软链保持原生指向。请【手动关机再开机】生效。", info[@"title"], s];
+        if (isSingtel) {
+            [self log:@"🎉 %@（卡 %@）5G/5GA 配置写入完成！已使用 Singtel 74.0 / V53 PRI 6.2.161 素材，软链保持原生指向。请【手动关机再开机】生效。", info[@"title"], s];
+        } else {
+            [self log:@"🎉 %@（卡 %@）5G/5GA 配置写入完成！73.0 与 74.0.2 已统一为该运营商官方纯净参数，软链保持原生指向。请【手动关机再开机】生效。", info[@"title"], s];
+        }
         return YES;
     } @finally {
         [opLockRef unlock];

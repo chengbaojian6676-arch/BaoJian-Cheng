@@ -110,6 +110,27 @@ for f in sorted(os.listdir(src)):
 print("Copied resources:", len(copied), copied)
 PY
 
+# Singtel's verified clean baseline is the deep merge of its 74.0 carrier
+# dictionary and the iPhone 17 V53/V54/V57 override. Generate it from the
+# checked-in source files so the runtime never carries a stale merged plist.
+python3 - "$APP" <<'PY'
+import sys, os, plistlib
+app = sys.argv[1]
+carrier = plistlib.load(open(os.path.join(app, "singtel_bundle_carrier.plist"), "rb"))
+override = plistlib.load(open(os.path.join(app, "singtel_bundle_root_override.plist"), "rb"))
+def merge(base, update):
+    out = dict(base)
+    for key, value in update.items():
+        if isinstance(out.get(key), dict) and isinstance(value, dict):
+            out[key] = merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+clean = merge(carrier, override)
+plistlib.dump(clean, open(os.path.join(app, "singtel_official_clean.plist"), "wb"), fmt=plistlib.FMT_XML)
+print("Generated Singtel 74.0 merged carrier + V53 override baseline.")
+PY
+
 IPA_OUT="$BUILD/运营商5GA助手_1.3.3_unsigned.ipa"
 python3 - "$OUT" "$IPA_OUT" <<'PY'
 import sys, zipfile, os, hashlib
@@ -145,14 +166,19 @@ for f in ["cmcc_pri.der.pri", "cmcc_sig_common.plist", "cmcc_sig_override.plist"
     assert os.path.isfile(os.path.join(app, f)), "Missing resource: " + f
 singtel = plistlib.load(open(os.path.join(app, "singtel_official_clean.plist"), "rb"))
 assert "52501" in singtel.get("SupportedSIMs", []), "Singtel baseline does not target PLMN 52501"
-assert singtel.get("DerPriFileVersion") == "6.0.161", "Unexpected Singtel PRI version"
+assert singtel.get("DerPriFileVersion") == "6.2.161", "Unexpected Singtel PRI version"
+assert singtel.get("DerPriFileName") == "overrides_V53_V54_V57.der.pri", "Unexpected Singtel PRI filename"
+assert singtel.get("Show5GSwitch") is True and singtel.get("Show5GStandaloneSwitch") is True
+assert singtel.get("DataIndicatorOverrideForNRMmwave") == "NRPlus"
+singtel_info = plistlib.load(open(os.path.join(app, "singtel_bundle_info.plist"), "rb"))
+assert singtel_info.get("CFBundleVersion") == "74.0", "Unexpected Singtel carrier bundle version"
 for name, sha in {
-    "singtel_bundle_carrier.plist": "f6eb970f0440da0f2aa6657085ba1515984f8643788c08a315a3a122814c71b2",
-    "singtel_bundle_info.plist": "cb650847a293d1cd0e9c6b281b6af669b96868849b2cfad4185412a301ec892e",
-    "singtel_bundle_root_override.plist": "2d6bb315baf67f3ede00b57a97c1deee5fd2f770cf89a33732934377a5d277da",
-    "singtel_pri.der.pri": "f77c4e300b6b871f0aa24585c15c3b6871bf56723fd96b3f6264b0bb511b56f2",
-    "singtel_sig_common.plist": "44d94792d9b74bc34d2f49cb65e03b19e7af08d7d6d6ffc273a9af9aff054abe",
-    "singtel_sig_override.plist": "5811ff16244bf4c6297e0453dbef25c006e1e3468890ef7eb95a2ac83a6a0036",
+    "singtel_bundle_carrier.plist": "cd78f6b7c0d5c3f6b72a100371b9402627815a533a341e7ca4b139d5e0178980",
+    "singtel_bundle_info.plist": "6f9b26d55caae4a171b18b9971d87dae971540369f97e96d303112e6ebafd44d",
+    "singtel_bundle_root_override.plist": "4e2ed719d335356e3d5e0dd83f5ab79ecc9c082a3daeb21157d595a4d3d9c881",
+    "singtel_pri.der.pri": "7e0c1d8276aeda3b5383c98ef6f12fc39bd287592db5e970966fbf37bc2d70c5",
+    "singtel_sig_common.plist": "7e1b99fa32682efeaa6a52ade4f5157f9610faddf66de11141e100618b344258",
+    "singtel_sig_override.plist": "ca6523d67bdf5dfdd7fecc13f6e51c12438ba03fbc8446ce8cb777a78bd8c9e9",
 }.items():
     actual = hashlib.sha256(open(os.path.join(app, name), "rb").read()).hexdigest()
     assert actual == sha, "Singtel resource SHA256 mismatch: " + name
